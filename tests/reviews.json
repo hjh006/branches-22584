@@ -1,0 +1,26 @@
+[
+  {
+    "files": {
+      "analysis.py": "5c2a2689fcef280b8cd76eefb23a1ffa7c09fd4c907c42515418b3a9628a2d32",
+      "test_candidate.py": "65baa969d0d77570bcd97626a01036cd8c82f5a5ba257c585594ee8428b91996"
+    },
+    "scores": {
+      "implementation": 15,
+      "test_review": 2,
+      "style_review": 2
+    },
+    "document": "solution/review.md"
+  },
+  {
+    "files": {
+      "analysis.py": "760a76a35d93deabe6cc7e84fb20dadc6477860347fda19a552bbdad088f5282",
+      "test_candidate.py": "3756ef837330c27aa77473f302b8bbad635f288e3247148265e527f41de09e8b"
+    },
+    "scores": {
+      "implementation": 15,
+      "test_review": 2,
+      "style_review": 2
+    },
+    "document": "trial/review.md"
+  }
+]
