@@ -1,0 +1,278 @@
+--- a/analysis.py
++++ b/analysis.py
+@@ -1,18 +1,142 @@
+-"""Legacy diagnostics: exact duplicate patterns and a top-level wildcard."""
+-from syntax import Arm, Finding, Kind, Report
++"""Diagnose ordered, typed pattern matches by symbolic constructor constraints.
++
++A slot is a constructor choice at a tree path. Paths include the enclosing
++variant, so two unrelated payloads never share a slot. A pattern is a cube
++(conjunction of equalities) including every nontrivial ancestor choice.
++Assigning slots in inactive alternatives is harmless: those cubes already
++disagree on an ancestor. Wildcards introduce no slots or descendants.
++
++For A arms, there are O(A**2) nonemptiness queries, plus constructor choices
++along the single returned witness. Each solver node scans at most the total
++pattern size; the worst case is exponential in constrained slots (general
++Boolean SAT is expressible), with bounded memoization and a depth-first
++search stack. Neither large wildcard products nor all values are expanded.
++"""
++from collections import Counter
++from functools import lru_cache
++
++from syntax import Arm, Finding, Kind, Node, Report, accepts
++
++
++Path = tuple[tuple[int, int], ...]
++Choices = dict[Path, int]
++Cube = frozenset[tuple[Path, int]]
++Exclusions = tuple[Cube, ...]
++
++
++def _compile(kind: Kind, pattern: Node | None, sizes: Choices) -> Choices:
++    """Encode equalities using declaration indices, never textual tag order."""
++    fixed = {}
++
++    def visit(ty: Kind, node: Node | None, path: Path) -> None:
++        if node is None:
++            return
++        for rank, (tag, fields) in enumerate(ty.variants):
++            if tag == node.tag:
++                if len(ty.variants) > 1:
++                    fixed[path] = rank
++                    sizes[path] = len(ty.variants)
++                for i, (field, child) in enumerate(zip(fields, node.args)):
++                    visit(field, child, path + ((rank, i),))
++                return
++        raise ValueError("pattern constructor not found in type")
++
++    visit(kind, pattern, ())
++    return fixed
++
++
++def _restrict(blocked: Exclusions, fixed: Choices) -> Exclusions | None:
++    """Specialize forbidden cubes. None means an entire cube now matches."""
++    remaining = []
++    for cube in blocked:
++        if any(p in fixed and fixed[p] != v for p, v in cube):
++            continue
++        rest = frozenset((p, v) for p, v in cube if p not in fixed)
++        if not rest:
++            return None
++        remaining.append(rest)
++    return tuple(remaining)
++
++
++def _solver(sizes: Choices):
++    """Each invocation owns a bounded cache scoped to just this type."""
++    @lru_cache(maxsize=4096)
++    def possible(blocked: Exclusions | None) -> bool:
++        if blocked is None:
++            return False
++        if not blocked:
++            return True
++        # Resolve short exclusions first. Among their slots prefer one
++        # affecting many other cubes. Numeric paths make ties deterministic.
++        shortest = min(blocked, key=len)
++        if not shortest:  # An unrestricted wildcard forbids the whole domain.
++            return False
++        counts = Counter(path for cube in blocked for path, _ in cube)
++        slot = min((p for p, _ in shortest), key=lambda p: (-counts[p], p))
++        used = {v for cube in blocked for p, v in cube if p == slot}
++        if len(used) < sizes[slot]:
++            # A fresh choice breaks every cube mentioning this slot. Any
++            # other choice only adds constraints, so this branch dominates.
++            fresh = next(i for i in range(sizes[slot]) if i not in used)
++            return possible(_restrict(blocked, {slot: fresh}))
++        return any(possible(_restrict(blocked, {slot: i}))
++                   for i in range(sizes[slot]))
++
++    return possible
++
++
++def _witness(kind: Kind, blocked: Exclusions, possible) -> Node | None:
++    """Keep the least extendible prefix in preorder, left fields first."""
++    if not possible(blocked):
++        return None
++
++    def build(ty: Kind, path: Path) -> Node:
++        nonlocal blocked
++        for rank, (tag, fields) in enumerate(ty.variants):
++            rest = _restrict(blocked, {path: rank})
++            if rest is not None and possible(rest):
++                blocked = rest
++                args = tuple(build(field, path + ((rank, i),))
++                             for i, field in enumerate(fields))
++                return Node(tag, args)
++        raise AssertionError("a feasible prefix must extend")
++
++    return build(kind, ())
+ 
+ 
+ def analyze(kind: Kind, arms: tuple[Arm, ...]) -> Report:
+-    seen = {}
++    sizes = {}
++    patterns = [_compile(kind, arm.pattern, sizes) for arm in arms]
++    possible = _solver(sizes)
++    blocked: Exclusions = ()
++    owners = []
+     results = []
+-    for arm in arms:
++    for arm, fixed in zip(arms, patterns):
+         if arm.guard == "never":
+             results.append(Finding(arm.line, "false-guard"))
+-        elif None in seen or arm.pattern in seen:
+-            line = seen[None] if None in seen else seen[arm.pattern]
+-            results.append(Finding(arm.line, "shadowed", (line,)))
+-        else:
++            continue
++        rest = _restrict(blocked, fixed)
++        if possible(rest):
+             results.append(Finding(arm.line, "reachable"))
+             if arm.guard == "always":
+-                seen[arm.pattern] = arm.line
+-    return Report(None, tuple(results))
++                # The first-owner region is fixed minus all earlier always
++                # matches, already specialized here. These regions partition
++                # the union. A fully shadowed arm never changes that union.
++                owners.append((arm.line, fixed, rest))
++                blocked += (frozenset(fixed.items()),)
++            continue
++
++        sources = []
++        for line, prior, exclusions in owners:
++            if any(p in prior and prior[p] != v for p, v in fixed.items()):
++                continue
++            if possible(_restrict(exclusions, fixed)):
++                sources.append(line)
++        results.append(Finding(arm.line, "shadowed", tuple(sources)))
++
++    missing = _witness(kind, blocked, possible)
++    if missing is not None and any(
++        arm.guard == "always" and accepts(arm.pattern, missing) for arm in arms
++    ):
++        raise AssertionError("reported witness was already consumed")
++    return Report(missing, tuple(results))
+--- a/test_candidate.py
++++ b/test_candidate.py
+@@ -1 +1,119 @@
+-"""Add your own regression tests here (standard library unittest)."""
++"""Pattern checks including an independently computed small-domain oracle."""
++import random
++import unittest
++
++from analysis import analyze
++from syntax import BOOL, Arm, Finding, Report, accepts, ctor, enum, product
++
++
++F = ctor("False")
++T = ctor("True")
++
++
++def pair(left, right):
++    return ctor("Tuple", left, right)
++
++
++def by_value(values, arms):
++    """Concrete first successful rows for a small ordered fixture only."""
++    first = {}
++    findings = []
++    for arm in arms:
++        hits = [v for v in values if accepts(arm.pattern, v)]
++        if arm.guard == "never":
++            findings.append(Finding(arm.line, "false-guard"))
++        elif all(v in first for v in hits):
++            sources = {first[v] for v in hits}
++            lines = tuple(a.line for a in arms if a.line in sources)
++            findings.append(Finding(arm.line, "shadowed", lines))
++        else:
++            findings.append(Finding(arm.line, "reachable"))
++            if arm.guard == "always":
++                for value in hits:
++                    first.setdefault(value, arm.line)
++    return Report(next((v for v in values if v not in first), None),
++                  tuple(findings))
++
++
++class PatternDiagnostics(unittest.TestCase):
++    def test_empty_product_and_empty_match(self):
++        unit = product()
++        self.assertEqual(analyze(unit, ()), Report(ctor("Tuple"), ()))
++        self.assertEqual(analyze(unit, (Arm(9, ctor("Tuple")), Arm(1, None))),
++                         Report(None, (Finding(9, "reachable"),
++                                       Finding(1, "shadowed", (9,)))))
++
++    def test_overlap_first_consumers_only_in_source_order(self):
++        arms = (Arm(99, pair(T, None)), Arm(4, pair(None, T)),
++                Arm(7, pair(T, T)), Arm(8, pair(F, F)), Arm(2, None))
++        self.assertEqual(analyze(product(BOOL, BOOL), arms), Report(None, (
++            Finding(99, "reachable"), Finding(4, "reachable"),
++            Finding(7, "shadowed", (99,)), Finding(8, "reachable"),
++            Finding(2, "shadowed", (99, 4, 8)))))
++
++    def test_unknown_never_and_precedence(self):
++        arms = (Arm(1, None, "unknown"), Arm(2, F, "never"), Arm(3, F),
++                Arm(4, F, "unknown"), Arm(5, F, "never"), Arm(6, T, "unknown"))
++        self.assertEqual(analyze(BOOL, arms), Report(T, (
++            Finding(1, "reachable"), Finding(2, "false-guard"),
++            Finding(3, "reachable"), Finding(4, "shadowed", (3,)),
++            Finding(5, "false-guard"), Finding(6, "reachable"))))
++
++    def test_minimum_payload_before_next_variant(self):
++        ty = enum("Box", Z=(product(BOOL, BOOL), BOOL), A=())
++        arms = (Arm(3, ctor("Z", pair(F, F), None)),
++                Arm(4, ctor("Z", None, F)))
++        result = analyze(ty, arms)
++        self.assertEqual(result.missing, ctor("Z", pair(F, T), T))
++        self.assertFalse(any(accepts(a.pattern, result.missing) for a in arms))
++
++    def test_enum_evolution_and_same_name_reuse(self):
++        old = enum("State", Ready=(), Pending=())
++        new = enum("State", Ready=(), Pending=(), Extra=(BOOL,))
++        arms = (Arm(8, ctor("Pending")), Arm(2, ctor("Ready")))
++        self.assertIsNone(analyze(old, arms).missing)
++        self.assertEqual(analyze(new, arms).missing, ctor("Extra", F))
++        self.assertIsNone(analyze(old, arms).missing)
++
++    def test_distinct_payload_slots(self):
++        inner = enum("Choice", Z=(), A=(), B=())
++        ty = enum("Choice", Z=(BOOL,), A=(inner,))
++        arms = (Arm(19, ctor("Z", F)), Arm(8, ctor("A", ctor("Z"))),
++                Arm(10, ctor("Z", T)), Arm(3, ctor("A", ctor("A"))))
++        self.assertEqual(analyze(ty, arms).missing, ctor("A", ctor("B")))
++
++    def test_wide_suffix_guards(self):
++        ty = product(*([BOOL] * 48))
++        prefix = [None] * 47
++        arms = (Arm(8, ctor("Tuple", *prefix, F)),
++                Arm(4, ctor("Tuple", *prefix, T), "unknown"))
++        self.assertEqual(analyze(ty, arms).missing, ctor("Tuple", *([F] * 47), T))
++        result = analyze(ty, arms + (Arm(2, ctor("Tuple", *prefix, T)),
++                                     Arm(9, None)))
++        self.assertIsNone(result.missing)
++        self.assertEqual(result.findings[-1], Finding(9, "shadowed", (8, 2)))
++
++    def test_wide_joint_coverage(self):
++        ty = product(*([BOOL] * 48))
++        arms = tuple(Arm(100 - i, ctor("Tuple", *([None] * i), F,
++                                       *([None] * (47 - i)))) for i in range(48))
++        target = ctor("Tuple", *([T] * 48))
++        self.assertEqual(analyze(ty, arms).missing, target)
++        result = analyze(ty, arms + (Arm(51, target), Arm(50, None)))
++        self.assertIsNone(result.missing)
++        self.assertEqual(result.findings[-1],
++                         Finding(50, "shadowed", tuple(range(100, 52, -1)) + (51,)))
++
++    def test_small_structured_fixtures(self):
++        ty = enum("Sum", Two=(BOOL, BOOL), One=(BOOL,), Zero=())
++        values = (ctor("Two", F, F), ctor("Two", F, T), ctor("Two", T, F),
++                  ctor("Two", T, T), ctor("One", F), ctor("One", T), ctor("Zero"))
++        pool = values + (ctor("Two", None, F), ctor("Two", T, None),
++                         ctor("One", None), ctor("Two", None, None), None)
++        rng = random.Random(48371)
++        for index in range(180):
++            lines = rng.sample(range(1, 80), rng.randrange(18))
++            arms = tuple(Arm(n, rng.choice(pool), rng.choice(
++                ("always", "always", "unknown", "never"))) for n in lines)
++            with self.subTest(index=index):
++                self.assertEqual(analyze(ty, arms), by_value(values, arms))
