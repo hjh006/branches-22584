@@ -1,0 +1,14 @@
+starter pass 58/197 first G01 exit 1 score 13 blocking diagnostics,test_candidate
+reference pass 197/197 first None exit 0 score 100 blocking -
+trial pass 197/197 first None exit 0 score 100 blocking -
+stack pass 194/197 first S01 exit 1 score 63 blocking diagnostics,test_candidate
+guard pass 144/197 first U01 exit 1 score 48 blocking diagnostics,test_legacy,test_candidate
+covered pass 69/197 first G01 exit 1 score 8 blocking diagnostics,test_legacy,test_candidate
+reachable pass 69/197 first R01 exit 1 score 18 blocking diagnostics,test_legacy,test_candidate
+owners pass 165/197 first R03 exit 1 score 33 blocking diagnostics,test_candidate
+order pass 156/197 first G02 exit 1 score 28 blocking diagnostics,test_candidate
+priority pass 142/197 first U02 exit 1 score 53 blocking diagnostics,test_candidate
+hardcode pass 0/197 first None exit 1 score - blocking line-literal
+broken pass 0/197 first None exit 1 score - blocking syntax
+tamper pass 0/197 first None exit 1 score - blocking scope:frozen-test_legacy.py
+overall exit 0

@@ -1,0 +1,9 @@
+test_duplicate (test_legacy.Regression.test_duplicate) ... ok
+test_enum_catch_all (test_legacy.Regression.test_enum_catch_all) ... ok
+test_guards_do_not_commit (test_legacy.Regression.test_guards_do_not_commit) ... ok
+test_matching (test_legacy.Regression.test_matching) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

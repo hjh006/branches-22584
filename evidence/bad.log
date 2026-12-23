@@ -1,0 +1,3 @@
+guard pass 0/1 first U01 exit 1 score - blocking diagnostics
+{"actual":{"findings":[{"covered_by":[],"line":2,"status":"reachable"},{"covered_by":[2],"line":7,"status":"shadowed"}],"missing":null},"case_exit":1,"expected":{"findings":[{"covered_by":[],"line":2,"status":"reachable"},{"covered_by":[],"line":7,"status":"reachable"}],"missing":{"args":[],"tag":"True"}},"first_difference":"$.findings[1].covered_by.length","group":"guard","id":"U01","probe_exit":0,"replay":["python3","verify.py","--target","guard","--case","U01"]}
+overall exit 1

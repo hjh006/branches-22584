@@ -1,0 +1,1 @@
+Report(missing=None, findings=(Finding(line=10, status='reachable', covered_by=()), Finding(line=20, status='reachable', covered_by=())))

@@ -1,0 +1,138 @@
+[
+  {
+    "command": "uname -srm && python3 -VV && python3 -B -c 'import platform,sys; print(platform.python_implementation(), platform.libc_ver(), sys.getrecursionlimit())' && patch --version | head -1",
+    "directory": ".",
+    "log": "evidence/environment.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:37.907551+00:00",
+    "seconds": 0.0192
+  },
+  {
+    "command": "python3 -B -m unittest -v test_legacy test_candidate",
+    "directory": "starter",
+    "log": "evidence/legacy-tests.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:37.927123+00:00",
+    "seconds": 0.03649
+  },
+  {
+    "command": "python3 -B example.py",
+    "directory": "starter",
+    "log": "evidence/legacy-example.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:37.964016+00:00",
+    "seconds": 0.02643
+  },
+  {
+    "command": "cp -R starter work-solution && patch -d work-solution -p1 < solution/answer.patch && cmp work-solution/analysis.py solution/analysis.py && cmp work-solution/test_candidate.py solution/test_candidate.py",
+    "directory": ".",
+    "log": "evidence/solution-prepare.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:37.990787+00:00",
+    "seconds": 0.00953
+  },
+  {
+    "command": "python3 -B -m unittest -v test_legacy test_candidate",
+    "directory": "work-solution",
+    "log": "evidence/solution-tests.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:38.000559+00:00",
+    "seconds": 0.08349
+  },
+  {
+    "command": "python3 -B example.py",
+    "directory": "work-solution",
+    "log": "evidence/solution-example.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:38.084387+00:00",
+    "seconds": 0.03846
+  },
+  {
+    "command": "cp -R starter work-trial && patch -d work-trial -p1 < trial/answer.patch && cmp work-trial/analysis.py trial/analysis.py && cmp work-trial/test_candidate.py trial/test_candidate.py",
+    "directory": ".",
+    "log": "evidence/trial-prepare.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:38.123520+00:00",
+    "seconds": 0.0056
+  },
+  {
+    "command": "python3 -B -m unittest -v test_legacy test_candidate",
+    "directory": "work-trial",
+    "log": "evidence/trial-tests.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:38.129385+00:00",
+    "seconds": 0.11859
+  },
+  {
+    "command": "python3 -B example.py",
+    "directory": "work-trial",
+    "log": "evidence/trial-example.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:38.248333+00:00",
+    "seconds": 0.03768
+  },
+  {
+    "command": "python3 verify.py --all",
+    "directory": ".",
+    "log": "evidence/all.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:38.286605+00:00",
+    "seconds": 10.41622
+  },
+  {
+    "command": "python3 -B tests/extra.py",
+    "directory": ".",
+    "log": "evidence/extra.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:48.704248+00:00",
+    "seconds": 0.16049
+  },
+  {
+    "command": "python3 verify.py --target trial --case O02",
+    "directory": ".",
+    "log": "evidence/one.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:48.865167+00:00",
+    "seconds": 0.14863
+  },
+  {
+    "command": "python3 verify.py --target guard --case U01",
+    "directory": ".",
+    "log": "evidence/bad.log",
+    "exit": 1,
+    "utc": "2026-12-23T14:22:49.014225+00:00",
+    "seconds": 0.14926
+  },
+  {
+    "command": "python3 verify.py --target stack --case S01",
+    "directory": ".",
+    "log": "evidence/stack.log",
+    "exit": 1,
+    "utc": "2026-12-23T14:22:49.163917+00:00",
+    "seconds": 0.15867
+  },
+  {
+    "command": "python3 verify.py --target reference --case S02",
+    "directory": ".",
+    "log": "evidence/shallow.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:49.323968+00:00",
+    "seconds": 0.17335
+  },
+  {
+    "command": "python3 verify.py --target trial --case S03",
+    "directory": ".",
+    "log": "evidence/trial-shallow.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:49.497708+00:00",
+    "seconds": 0.15359
+  },
+  {
+    "command": "python3 verify.py --target trial --case X937-D071",
+    "directory": ".",
+    "log": "evidence/extra-one.log",
+    "exit": 0,
+    "utc": "2026-12-23T14:22:49.651874+00:00",
+    "seconds": 0.13611
+  }
+]

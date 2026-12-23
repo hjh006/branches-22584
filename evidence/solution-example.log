@@ -1,0 +1,1 @@
+Report(missing=Node(tag='Tuple', args=(Node(tag='False', args=()), Node(tag='False', args=()))), findings=(Finding(line=10, status='reachable', covered_by=()), Finding(line=20, status='reachable', covered_by=())))

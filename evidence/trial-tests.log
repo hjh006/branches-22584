@@ -1,0 +1,18 @@
+test_duplicate (test_legacy.Regression.test_duplicate) ... ok
+test_enum_catch_all (test_legacy.Regression.test_enum_catch_all) ... ok
+test_guards_do_not_commit (test_legacy.Regression.test_guards_do_not_commit) ... ok
+test_matching (test_legacy.Regression.test_matching) ... ok
+test_distinct_payload_slots (test_candidate.PatternDiagnostics.test_distinct_payload_slots) ... ok
+test_empty_product_and_empty_match (test_candidate.PatternDiagnostics.test_empty_product_and_empty_match) ... ok
+test_enum_evolution_and_same_name_reuse (test_candidate.PatternDiagnostics.test_enum_evolution_and_same_name_reuse) ... ok
+test_minimum_payload_before_next_variant (test_candidate.PatternDiagnostics.test_minimum_payload_before_next_variant) ... ok
+test_overlap_first_consumers_only_in_source_order (test_candidate.PatternDiagnostics.test_overlap_first_consumers_only_in_source_order) ... ok
+test_small_structured_fixtures (test_candidate.PatternDiagnostics.test_small_structured_fixtures) ... ok
+test_unknown_never_and_precedence (test_candidate.PatternDiagnostics.test_unknown_never_and_precedence) ... ok
+test_wide_joint_coverage (test_candidate.PatternDiagnostics.test_wide_joint_coverage) ... ok
+test_wide_suffix_guards (test_candidate.PatternDiagnostics.test_wide_suffix_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.066s
+
+OK
