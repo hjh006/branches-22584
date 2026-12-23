@@ -1,0 +1,30 @@
+{
+  "input_sha256": "27fb18a2fe07e96d043c5dc44000bd81e8380cc980f2a9498d072033673487f0",
+  "count": 197,
+  "locked": {
+    "rubric.md": "cb382b3dea7d98752acb9ce4c55e292496625de9f41ceef987dacdd78d4ed85e",
+    "solution/analysis.py": "5c2a2689fcef280b8cd76eefb23a1ffa7c09fd4c907c42515418b3a9628a2d32",
+    "solution/answer.patch": "3247f10a6938bb692ec5254dec8408bdebb8e2563af9ee13a4e0d79cb1813da6",
+    "solution/review.md": "9544bdc1fdd63b8a2f3d3154119e3dd8764175d95fafac4d6f6cda0b2c5a851e",
+    "solution/test_candidate.py": "65baa969d0d77570bcd97626a01036cd8c82f5a5ba257c585594ee8428b91996",
+    "starter/SEED.txt": "f6a4e7388961feb07060cf2a1d036027b0b5d601a92fa3cb0c39a332f9955c85",
+    "starter/analysis.py": "9ba551f070b4a36dc23ba6c5b8c4b5596a25f4ef9202d5cabffc5b056ea6aaef",
+    "starter/example.py": "d1f7b65402fdf850b19db5e5f42446757a526f08570207acc543bbb2a689b6b4",
+    "starter/syntax.py": "73d9a05e2fc12be6bde03048833193cdf78a9ef5f831773cd951672ad335c69b",
+    "starter/test_candidate.py": "3cb4d31b3dfb093133109b668e5b7be1b2b80c0eba0f993bb5bb98748114c5a1",
+    "starter/test_legacy.py": "459828264e6dd4b2260d91a36805274d93d36378a2299086a36a4624d5f35913",
+    "task.md": "1c52e6ac02f044da050bf3333c35dd4166b4f7c6a448b1a1fbdf657a8a6eddb4",
+    "tests/audit.py": "50d2f21a3aa804cfef915725d30fed52754aea68f62c3aeef27a344d9b313911",
+    "tests/cases.py": "e590198f7f496f76a37f6a4526d5b64ff16cb7d9060d9f1f458a1efedd4548c3",
+    "tests/extra.py": "6d4741a83ab1724efb9559d9dfd0a41862b32153d044708b72212d5c8b0bf596",
+    "tests/faults.py": "972901dc5255f738a9dffb5a0ce44a8e9b1d4c8eb2f474c2bc9eff8ca6c339a5",
+    "tests/oracle.py": "1c6d0976027065f5f5eb7191d0285cbe2539bffc2d86da50bbb92988356c38c4",
+    "tests/probe.py": "687fe90f1169a9a88a94011496555d94d5d9a701a097dbf7efbe52dcd5c4ea65",
+    "tests/reviews.json": "e1995078f50f843e33b7862346c3e067a88dd11c03b72258c0fe7bc6d37f0bb9",
+    "trial/analysis.py": "760a76a35d93deabe6cc7e84fb20dadc6477860347fda19a552bbdad088f5282",
+    "trial/answer.patch": "c2970dedeeeee47346f964ab1a8f94952f0a783a53ce789130b789e25b439b89",
+    "trial/review.md": "99838072b2965da218954fc31ecaaacd7d483f3cc6c1d33d69c8f9b3df193010",
+    "trial/test_candidate.py": "3756ef837330c27aa77473f302b8bbad635f288e3247148265e527f41de09e8b",
+    "verify.py": "098f55b77c56021193dfca0e69fc5a7db2152d0b59c63bb1a403c05df7417945"
+  }
+}
